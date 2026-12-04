@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · James Grey Investments</title>
+  <meta name="description" content="What James Grey Investments collects, why, and how to request deletion.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#top">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="wordmark" aria-label="James Grey Investments, home">
+        <span class="wordmark-name">JAMES GREY</span>
+        <span class="wordmark-sub">INVESTMENTS</span>
+      </a>
+      <a href="index.html" class="btn btn-small">← Back to site</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="section">
+      <div class="wrap legal-page">
+        <p class="eyebrow">Legal</p>
+        <h1>Privacy Policy</h1>
+        <p class="fine">Last updated: 18 November 2026</p>
+
+        <h2>What we collect</h2>
+        <p>We collect the minimum needed to operate the services, and nothing more:</p>
+        <ul class="ticks">
+          <li><strong>Waitlist form</strong> (jamesgrey.cc): full name, email address, the services you selected, and your consent to contact you about them. <strong>This form is not connected to a backend yet</strong> — submissions are validated in your browser and are not currently recorded or stored. When a backend is added, we will say so here first.</li>
+          <li><strong>Private dashboard</strong> (jamesgrey.cc/dashboard/): the Desk API token and API base URL you paste are stored in <em>your browser's</em> localStorage on this device. They are sent to the desk API only with each request you make. We do not receive or store them on our servers beyond the session.</li>
+          <li><strong>Terminal</strong> (terminal.jamesgrey.cc): your WhatsApp number and alert flags, stored on the terminal service so alerts can be delivered. Nothing else about you is collected.</li>
+          <li><strong>Webfonts</strong>: only if you accept the consent banner, your browser requests font files from Google Fonts. That request may carry your IP address to Google. We set no cookies and run no analytics.</li>
+        </ul>
+
+        <h2>What we do with it</h2>
+        <ul class="ticks">
+          <li>Waitlist: contact you when the services you selected open.</li>
+          <li>WhatsApp alerts: deliver the alerts you enable, via Twilio.</li>
+          <li>We do not sell data, build marketing profiles, or share it with third parties for their purposes.</li>
+        </ul>
+
+        <h2>Retention &amp; deletion</h2>
+        <p>Stored details are kept as long as needed for the service above, then deleted. To request access or deletion of anything we hold about you, contact us via the address on this site. You can also clear your own browser-stored token at any time by removing the dashboard's saved settings.</p>
+
+        <h2>Third parties we rely on</h2>
+        <p>Twilio (WhatsApp alert delivery), Hostinger (website hosting), Render (API hosting), market-data providers (Finnhub, Polygon, Alpha Vantage — your symbol lookups go to them; they are not shared with us in a personal form), and Google Fonts (only with your consent).</p>
+
+        <!-- TODO-LAWYER: confirm the data-protection regime that applies to each jurisdiction we serve (e.g. POPIA for South Africa) and adjust rights/retention wording accordingly. -->
+        <h2>Law applicable to you</h2>
+        <p>We serve clients across borders. You remain responsible for the data-protection laws of your own country; we will confirm the specific regimes we register under as licensing progresses.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <p class="legal">© <span id="year">2026</span> James Grey Investments. All rights reserved. Nothing on this site is financial, tax or investment advice.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="consent.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# James Grey Investments — Hostinger (Apache) hardening, 2026-11-18.
+# Applies to / and /dashboard/ when this file sits in the site root.
+
+# --- No directory listings -------------------------------------------------
+Options -Indexes
+
+# --- Security headers ------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Strict CSP. All scripts are local (script-src 'self'); the only external
+  # resource is Google Fonts, which the consent banner loads after Accept.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://jamesgrey.cc https://www.jamesgrey.cc https://api.jamesgrey.cc; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# --- Block direct access to dotfiles and dangerous files -------------------
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(env|bak|log|pem|key|sqlite|sqlite3|db|json)$">
+  Require all denied
+</FilesMatch>

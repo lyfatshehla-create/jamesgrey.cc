@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Team · James Grey Investments</title>
+  <meta name="description" content="Private simulation dashboard for the James Grey trading team.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#view-home">Skip to main content</a>
+
+  <!-- Top header -->
+  <header class="topbar">
+    <a href="../index.html" class="wordmark" aria-label="Back to James Grey Investments">
+      <span class="wordmark-name">JAMES GREY</span><span class="wordmark-sub">INVESTMENTS</span>
+    </a>
+    <div class="topbar-center">
+      <span id="modeBadge" class="badge badge-safe">SIMULATION ONLY</span>
+      <span id="lastUpdated" class="muted">Connecting to desk…</span>
+    </div>
+    <span id="healthDot" class="health-dot" title="Desk API health"></span>
+  </header>
+
+  <!-- Top navigation (2026-12-02): the old left sidebar moved up; related views
+       are grouped into dropdown menus. Collapses to a hamburger on phones.
+       API config + health are preserved, relocated into the top strip.
+       The agent-availability strip was removed (see the Agents tab instead). -->
+  <nav class="topnav" aria-label="Dashboard sections">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">☰</button>
+    <ul class="nav-menu" id="navMenu">
+      <li class="nav-item"><button class="nav-link is-active" data-view="home">Desk</button></li>
+      <li class="nav-item has-drop"><button class="nav-link" aria-haspopup="true">Team&nbsp;▾</button>
+        <div class="nav-drop">
+          <button class="nav-sub" data-view="agents">Agents</button>
+          <button class="nav-sub" data-view="discipline">Discipline</button>
+        </div></li>
+      <li class="nav-item has-drop"><button class="nav-link" aria-haspopup="true">Live&nbsp;▾</button>
+        <div class="nav-drop">
+          <button class="nav-sub" data-view="accounts">Accounts &amp; live control</button>
+          <button class="nav-sub" data-view="loop">Continuous loop</button>
+          <button class="nav-sub" data-view="calendar">Trade calendar</button>
+        </div></li>
+      <li class="nav-item has-drop"><button class="nav-link" aria-haspopup="true">Research&nbsp;▾</button>
+        <div class="nav-drop">
+          <button class="nav-sub" data-view="research">Idea → rule</button>
+        </div></li>
+      <li class="nav-item has-drop"><button class="nav-link" aria-haspopup="true">Feeds&nbsp;▾</button>
+        <div class="nav-drop">
+          <button class="nav-sub" data-view="news">News feed</button>
+          <button class="nav-sub" data-view="intel">🧠 Intelligence desk</button>
+          <button class="nav-sub" data-view="home" data-scrollto="macroDesk">GM Macro desk</button>
+        </div></li>
+    </ul>
+    <div class="nav-strip">
+      <div class="nav-strip-right">
+        <div class="api-config" id="apiConfigRow">
+          <input id="apiToken" type="text" placeholder="https://james-grey-desk-api.onrender.com" autocomplete="off">
+          <button id="saveApiConfig" class="btn btn-ghost btn-small">Save</button>
+        </div>
+        <span id="healthText" class="status-text check-fail">Checking local API…</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-shell">
+    <!-- Main content -->
+    <main class="content" id="content">
+
+      <!-- HOME / COMMAND CENTER -->
+      <section class="view is-active" id="view-home" aria-label="Command center">
+        <div class="view-head">
+          <div><p class="eyebrow">Command center</p><h1>Desk at a glance</h1></div>
+          <div class="view-actions"><button id="runAnalysis" class="btn btn-small">Run analysis</button>
+            <button id="pauseDesk" class="btn btn-ghost btn-small">Pause</button></div>
+        </div>
+
+        <!-- KPI tiles -->
+        <div class="kpi-row">
+          <article class="kpi"><span class="kpi-label">P&amp;L (desk)</span><strong id="kpiPnl">—</strong><span class="kpi-sub" id="kpiPnlSub">closed + open</span></article>
+          <article class="kpi"><span class="kpi-label">Daily loss</span><strong id="kpiDailyLoss">—</strong><span class="kpi-sub" id="kpiDailyLossSub">vs limit</span></article>
+          <article class="kpi"><span class="kpi-label">Open positions</span><strong id="kpiOpen">—</strong><span class="kpi-sub" id="kpiOpenSub">across accounts</span></article>
+          <article class="kpi"><span class="kpi-label">Win rate</span><strong id="kpiWinRate">—</strong><span class="kpi-sub" id="kpiWinRateSub">closed trades</span></article>
+        </div>
+
+        <!-- Live loop decision table (auto-refreshes from /api/loop/status) -->
+        <article class="panel loop-table-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">Continuous loop</p><h2>Desk decisions — live</h2></div>
+            <span id="loopTableMeta" class="badge">—</span>
+          </div>
+          <div id="loopTable" class="table-wrap"><div class="empty">No loop cycle yet.</div></div>
+          <div class="side-note" style="margin-top:8px">Auto-refreshing · direction + directional bias + confluence meter + the gate that decides each instrument. A fail-closed read of the latest GEX cycle — not a forecast or a call.</div>
+        </article>
+
+        <!-- GM macro AI desk (auto-refreshes from /api/macro/desk) -->
+        <article class="panel macro-desk-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">General manager · macro AI desk</p><h2>Macro read per instrument</h2></div>
+            <span id="macroDeskMeta" class="badge">—</span>
+          </div>
+          <div id="macroDesk" class="macro-desk"><div class="empty">Loading…</div></div>
+          <div class="side-note" style="margin-top:8px">Real price + the macro factors that drive each instrument + a bullish / bearish / neutral macro verdict. A derived macro read — not a forecast, not a trade signal.</div>
+        </article>
+
+        <!-- Live chart with trade markers -->
+        <div class="grid-two" id="homeGrid">
+          <article class="panel span-2">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Live chart</p><h2>Price + trades placed</h2></div>
+              <div class="symbol-tabs" id="symbolTabs"></div>
+            </div>
+            <div class="chart-meta" id="chartMeta"><span class="muted">Loading…</span></div>
+            <div id="chartHost" class="chart-host"><div class="empty">No chart data.</div></div>
+            <div class="chart-legend"><span><i class="lg lg-line"></i>price</span><span><i class="lg lg-buy"></i>entry</span><span><i class="lg lg-win"></i>close +</span><span><i class="lg lg-loss"></i>close −</span></div>
+          </article>
+
+          <!-- P&L calendar: day → profit green / loss red -->
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">P&amp;L calendar</p><h2>Day &amp; result</h2></div><span class="muted" id="pnlCalLabel"></span></div>
+            <div id="pnlCalendar" class="pnl-calendar"><div class="empty">No closed trades yet.</div></div>
+          </article>
+
+          <!-- Win rate by session -->
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Win rate</p><h2>By session</h2></div></div>
+            <div id="sessionWinRate" class="session-bars"><div class="empty">No closed trades yet.</div></div>
+          </article>
+        </div>
+
+        <!-- Instrument bias + macro + news + accounts -->
+        <div class="grid-four">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Market bias</p><h2>Focus instruments</h2></div></div>
+            <div id="marketBias" class="bias-list"><div class="empty">Loading…</div></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Macro &amp; fundamentals</p><h2>Hourly agent window</h2></div><span class="muted" id="macroUpdated"></span></div>
+            <div id="macroWindow" class="macro-window"><div class="empty">UNAVAILABLE — agent has not published yet.</div></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">News</p><h2>Desk feed</h2></div><span class="muted" id="newsLabel"></span></div>
+            <div id="newsFeed" class="news-list"><div class="empty">UNAVAILABLE — no live RSS or desk-published items yet.</div></div>
+            <div class="side-note" style="margin-top:8px">Live RSS (Bloomberg / CNBC) merged with desk-published items, newest first. No invented headlines.</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Active accounts</p><h2>Live-capable</h2></div><span class="muted" id="activeAccountsCount"></span></div>
+            <div id="activeAccounts" class="active-accounts"><div class="empty">Loading…</div></div>
+          </article>
+        </div>
+
+        <!-- Fresh external news (live market moves; /api/news/live) -->
+        <article class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">Fresh news</p><h2>Live market moves</h2></div><span class="muted" id="newsLiveLabel"></span></div>
+          <div id="newsLive" class="news-list"><div class="empty">UNAVAILABLE — MacroRadar not reachable yet.</div></div>
+          <div class="side-note" style="margin-top:8px">Real market moves from MacroRadar (reachable, labelled). The desk feed above is live RSS (Bloomberg/CNBC) + desk-published items.</div>
+        </article>
+      </section>
+
+      <!-- AGENTS -->
+      <section class="view" id="view-agents" aria-label="Agents">
+        <div class="view-head"><div><p class="eyebrow">Team</p><h1>Agents</h1></div></div>
+        <p class="section-lead">Which agent is trading and which is free to work, at a glance. A deterministic read of the loop state — not a forecast.</p>
+        <div class="agents-columns">
+          <article class="panel"><div class="panel-heading"><div><h2>Trading now</h2></div></div><div id="agentsTrading" class="agent-board"><div class="empty">None</div></div></article>
+          <article class="panel"><div class="panel-heading"><div><h2>Free to work</h2></div></div><div id="agentsFree" class="agent-board"><div class="empty">None</div></div></article>
+        </div>
+      </section>
+
+      <!-- ACCOUNTS & LIVE CONTROL -->
+      <section class="view" id="view-accounts" aria-label="Accounts and live control">
+        <div class="view-head"><div><p class="eyebrow">Live control</p><h1>Accounts, caps &amp; kill switch</h1></div><span id="liveControlStatus" class="badge">Checking…</span></div>
+        <p class="section-lead">Live execution stays off until a live account has hard caps, a trade grant and an armed kill switch — and even then only the guarded path sends, every order cap-checked and audit-logged.</p>
+        <div id="liveAccounts" class="live-accounts"><div class="empty">Loading…</div></div>
+        <div id="liveControlError" class="error-line" hidden></div>
+        <details class="manage-details"><summary>Add / connect broker account</summary>
+          <form id="brkLoginForm" class="manage-form">
+            <div class="form-grid">
+              <label>Account ID<input id="brkAccountId" type="text" placeholder="mt5-live-001"></label>
+              <label>Broker<select id="brkBroker"><option value="mt5">MetaTrader 5</option><option value="tradovate">Tradovate</option><option value="tradlocker">TradLocker</option><option value="tradingview">TradingView (signals only)</option><option value="demo-broker">Demo broker (test)</option></select></label>
+              <label>Server<input id="brkServer" type="text" placeholder="broker-demo-server"></label>
+              <label>Type<select id="brkType"><option value="demo">demo</option><option value="live">live (needs caps)</option></select></label>
+              <label>Login<input id="brkLogin" type="text" placeholder="login / api key"></label>
+              <label>Password / secret<input id="brkPassword" type="password" placeholder="password / secret / token"></label>
+              <label>Max risk / trade (%)<input id="brkMaxRisk" type="number" min="0" step="0.1" placeholder="1.0"></label>
+              <label>Daily loss limit (%)<input id="brkDailyLoss" type="number" min="0" step="0.1" placeholder="3.0"></label>
+              <label>Max positions<input id="brkMaxPos" type="number" min="0" step="1" placeholder="5"></label>
+              <label>Max position value (ccy)<input id="brkMaxPosValue" type="number" min="0" step="100" placeholder="10000"></label>
+            </div>
+            <button class="btn btn-small" id="brkLoginBtn" type="submit">Add / connect</button>
+            <span class="form-note">Credentials are encrypted at rest in <code>data/secrets.enc</code> (Fernet, <code>JG_SECRET_KEY</code>), referenced by account id — never stored in config.</span>
+          </form>
+        </details>
+        <div id="brkAccounts" class="brk-accounts" style="margin-top:14px"></div>
+        <div id="brkError" class="error-line" hidden></div>
+      </section>
+
+      <!-- CONTINUOUS LOOP -->
+      <section class="view" id="view-loop" aria-label="Continuous loop">
+        <div class="view-head"><div><p class="eyebrow">Continuous loop</p><h1>Improve + execute</h1></div><span id="loopStatus" class="badge">Idle</span></div>
+        <p class="section-lead">Investigate with real data → backtest with realistic costs → self-improve (keep what works) → execute guarded live orders. Every send passes caps, kill switch and daily-loss checks.</p>
+        <form class="manage-form" id="loopForm">
+          <div class="form-grid">
+            <label>Symbols<input id="loopSymbols" type="text" value="NAS100,US30,DE30,XAUUSD"></label>
+            <label>Live accounts<input id="loopLiveAccounts" type="text" value="992948"></label>
+            <label>Interval (s)<input id="loopInterval" type="number" value="60" min="5" max="86400"></label>
+            <label>Auto-improve<input type="checkbox" id="loopAutoImprove" checked></label>
+            <label>Execute live orders<input type="checkbox" id="loopExecute" checked></label>
+            <label>Watch (auto-refresh)<input type="checkbox" id="loopWatch"></label>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-small" id="loopStart" type="button">Start</button>
+            <button class="btn btn-small btn-ghost" id="loopStop" type="button">Stop</button>
+          </div>
+        </form>
+        <article class="panel" style="margin-top:16px">
+          <div class="panel-heading"><div><p class="eyebrow">Confluence</p><h2>Alignment meter</h2></div><span id="confluenceMeta" class="badge">—</span></div>
+          <p class="fine" style="margin-bottom:14px">Five-stage alignment per symbol — session · bias · GEX regime · location · confirmation, 20% each. At or above the class-trade line the desk enters through the guarded path; below it, fail-closed. Read from the latest loop cycle; not a forecast.</p>
+          <div id="confluenceMeters" class="confluence-meters"><div class="empty">No loop cycle yet.</div></div>
+        </article>
+        <div id="loopReport" class="fine" style="margin-top:12px"></div>
+        <div id="loopLastCycle" class="empty">No loop cycle yet.</div>
+      </section>
+
+      <!-- DISCIPLINE -->
+      <section class="view" id="view-discipline" aria-label="Discipline">
+        <div class="view-head"><div><p class="eyebrow">Behaviour</p><h1>Team discipline</h1></div><span id="psychStatus" class="badge">No audit yet</span></div>
+        <p class="section-lead">A deterministic audit of the desk's closed trades — a behaviour review, not a person. Each flag is a pure function of the trade and its history.</p>
+        <div id="psychContent" class="discipline-body">
+          <div class="psych-summary"><div><span class="stat-label">Trades</span><strong id="psychTrades">—</strong></div><div><span class="stat-label">Avg discipline</span><strong id="psychScore">—</strong></div><div><span class="stat-label">Tilt</span><strong id="psychTilt">—</strong></div></div>
+          <div id="psychFlags" class="psych-flag-row"></div>
+          <h3>Recent trades</h3>
+          <div id="psychTradesList" class="psych-trade-list"></div>
+          <button class="btn btn-small btn-ghost" id="psychAgentRun" type="button">Run psych agent (improvement plan)</button>
+          <div id="psychPlan" style="margin-top:14px;font-size:12px"></div>
+        </div>
+      </section>
+
+      <!-- RESEARCH -->
+      <section class="view" id="view-research" aria-label="Research">
+        <div class="view-head"><div><p class="eyebrow">Research</p><h1>Idea → machine rule</h1></div></div>
+        <p class="section-lead">The compiler is deterministic and fail-closed: it reports exactly what it could and could not express. Any rule it produces enters the rules document unapproved — a human review is required before it can execute.</p>
+        <form id="ideaForm" class="manage-form">
+          <label class="form-label" for="ideaText">Describe the idea (symbol, trigger, stop, target, risk)</label>
+          <textarea id="ideaText" rows="3" maxlength="4000" required placeholder="e.g. Long XAUUSD: buy on 20-bar breakout, stop 1.5R, target 3R, risk 0.8% in London."></textarea>
+          <button class="btn btn-small" type="submit">Compile idea</button>
+        </form>
+        <div id="ideaResult" class="idea-result" style="margin-top:14px"></div>
+      </section>
+
+      <!-- TRADE CALENDAR -->
+      <section class="view" id="view-calendar" aria-label="Trade calendar">
+        <div class="view-head"><div><p class="eyebrow">Trade calendar</p><h1>Closed trades by day</h1></div></div>
+        <div id="calendarTradeDays" class="trade-calendar-days"><div class="empty">No closed trades yet.</div></div>
+        <div id="calendarTradeSummary" class="fine" style="margin-top:12px"></div>
+      </section>
+
+      <!-- NEWS -->
+      <section class="view" id="view-news" aria-label="News feed">
+        <div class="view-head"><div><p class="eyebrow">News</p><h1>Desk feed</h1></div><span class="muted" id="newsLabelFull"></span></div>
+        <p class="section-lead">Live RSS (Bloomberg / CNBC) plus desk-published items, merged newest first. No fabricated headlines. An empty feed reads UNAVAILABLE, not invented news.</p>
+        <div id="newsFeedFull" class="news-list"><div class="empty">UNAVAILABLE — no live RSS or desk-published items yet.</div></div>
+      </section>
+
+      <!-- INTELLIGENCE DESK -->
+      <section class="view" id="view-intel" aria-label="Intelligence desk">
+        <div class="view-head"><div><p class="eyebrow">Intelligence</p><h1>Desk — 24/5</h1></div>
+          <button id="intelRefresh" class="btn btn-small">Refresh</button></div>
+        <p class="section-lead">Real, sourced feeds only — MacroRadar macro regime, live bias per focus asset, economic calendar, scenarios, and the analyst desk. Nothing here is invented; unavailable sources read UNAVAILABLE.</p>
+
+        <div class="intel-grid">
+          <div class="card"><p class="eyebrow">Macro briefing <span class="muted" id="macroBriefingWhen"></span></p>
+            <div id="macroBriefing" class="intel-block"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">Smart bias tracker</p>
+            <div id="biasTracker" class="intel-block"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">Focus list <span class="muted">(the desk analyzes only these)</span></p>
+            <div id="focusList" class="intel-block"><div class="empty">Loading…</div></div>
+            <input id="focusInput" placeholder="add a symbol…" class="focus-input">
+            <button id="focusAdd" class="btn btn-small">Add</button></div>
+
+          <div class="card"><p class="eyebrow">Real-time headlines + price reaction</p>
+            <div id="headlines" class="intel-block news-list"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">Economic calendar</p>
+            <div id="econCalendar" class="intel-block news-list"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">Scenario desk</p>
+            <div id="scenarioDesk" class="intel-block news-list"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">COT (DMX) &amp; seasonality</p>
+            <div id="cotSeasonal" class="intel-block"><div class="empty">Loading…</div></div></div>
+
+          <div class="card"><p class="eyebrow">Analyst desk — ask the team</p>
+            <textarea id="analystQ" rows="2" class="analyst-q" placeholder="Ask anything market-related…"></textarea>
+            <button id="analystAsk" class="btn btn-small">Ask</button>
+            <div id="analystA" class="intel-block analyst-a"><div class="empty">Answers are grounded in the live desk data — no forecasts.</div></div></div>
+
+          <div class="card"><p class="eyebrow">Monthly report <span class="muted">(all linked accounts)</span></p>
+            <div id="monthlyReport" class="intel-block"><div class="empty">Loading…</div></div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="dash-footer">
+    <span class="muted">Simulation-first — live execution is gated; every order is cap-checked and audit-logged.</span>
+  </footer>
+
+  <script>window.DASHBOARD_API_BASE="https://james-grey-desk-api.onrender.com";</script>
+  <script src="dashboard.js"></script>
+  <script src="../consent.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie Policy · James Grey Investments</title>
+  <meta name="description" content="No tracking cookies. One optional webfont, only with consent.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#top">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="wordmark" aria-label="James Grey Investments, home">
+        <span class="wordmark-name">JAMES GREY</span>
+        <span class="wordmark-sub">INVESTMENTS</span>
+      </a>
+      <a href="index.html" class="btn btn-small">← Back to site</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="section">
+      <div class="wrap legal-page">
+        <p class="eyebrow">Legal</p>
+        <h1>Cookie Policy</h1>
+        <p class="fine">Last updated: 18 November 2026</p>
+
+        <h2>Short answer</h2>
+        <p>We set <strong>no cookies</strong> and run <strong>no analytics</strong>. The banner on this site asks one question: whether to load a non-essential webfont from Google Fonts. Your choice is remembered in your browser's localStorage (not a cookie) and applies to every page on this domain.</p>
+
+        <h2>What we do use</h2>
+        <ul class="ticks">
+          <li><strong>localStorage</strong> — your consent choice (<code>jgcConsent</code>); the dashboard's Desk API token and API base, which stay on your device only.</li>
+          <li><strong>Google Fonts</strong> — only after you accept. A browser request to fonts.googleapis.com / fonts.gstatic.com fetches the font files; no fonts load if you decline (the site falls back to system fonts).</li>
+        </ul>
+
+        <h2>Third parties</h2>
+        <p>
+        <table class="data-table third-party-table">
+          <thead><tr><th>Service</th><th>What it does</th><th>Cookies?</th></tr></thead>
+          <tbody>
+            <tr><td>Google Fonts</td><td>Serves webfont files, only with your consent</td><td>No tracking cookies; the request itself carries your IP to Google</td></tr>
+            <tr><td>Twilio</td><td>Delivers WhatsApp alerts you enable (server-side)</td><td>Not a browser cookie; not a tracker on our pages</td></tr>
+            <tr><td>Hostinger / Render</td><td>Host the website and the APIs</td><td>None set by us</td></tr>
+          </tbody>
+        </table>
+        </p>
+
+        <h2>Changing your choice</h2>
+        <p>Use the “Change choice” link in the banner, or clear the <code>jgcConsent</code> value in your browser's site data for this domain.
+        <!-- TODO-LAWYER: if we enter an ePrivacy/Cookie-Banner-strict jurisdiction (e.g. EU ePrivacy via the Google Fonts request), confirm whether consent-before-load is the required posture and adjust the banner accordingly. --></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <p class="legal">© <span id="year">2026</span> James Grey Investments. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="consent.js"></script>
+</body>
+</html>
